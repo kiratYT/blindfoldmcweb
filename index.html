@@ -719,57 +719,39 @@ const FALLBACK = {
 async function loadConfig(){
   if(EMBEDDED) return EMBEDDED;
   try{
-    // config.json is loaded from the same folder/repository as this HTML.
-    // Editing config.json on GitHub will update the live site after the host
-    // publishes the commit; no HTML edit is needed for supported settings.
-    const response=await fetch(new URL("config.json", document.baseURI).href + "?v=" + Date.now(), {cache:"no-store"});
+    const response=await fetch("config.json",{cache:"no-store"});
     if(!response.ok) throw new Error("config.json: "+response.status);
-    const [simple,embedded]=await Promise.all([
+    const [simple,advanced]=await Promise.all([
       response.json(),
       Promise.resolve(JSON.parse($("advanced-config").textContent))
     ]);
-
-    // Accept both the short config format (serverName, serverIp, etc.) and
-    // the full advanced format (server, hero, features, faq, theme, ...).
-    const cfg={
-      ...embedded,
-      ...simple,
-      server:{...embedded.server,...(simple.server||{})},
-      discord:{...embedded.discord,...(simple.discord||{})},
-      theme:{...embedded.theme,...(simple.theme||{}),
-        options:{...(embedded.theme?.options||{}),...(simple.theme?.options||{})}},
-      hero:{...embedded.hero,...(simple.hero||{})},
-      show:{...embedded.show,...(simple.show||{})},
-      footer:{...embedded.footer,...(simple.footer||{})},
-      howToJoin:{...embedded.howToJoin,...(simple.howToJoin||{})}
+    const faq=advanced.faq.map(item=>item.q==="Can Bedrock players join?"
+      ? {
+          ...item,
+          a:simple.bedrockPlayersCanJoin===true
+            ? `Bedrock players can join at ${simple.serverIp} using port ${simple.bedrockPort}.`
+            : "This server is for Java Edition players. Bedrock players cannot join."
+        }
+      : item);
+    const defaultColour=advanced.theme.options[simple.defaultColour]
+      ? simple.defaultColour
+      : advanced.theme.default;
+    return {
+      ...advanced,
+      theme:{...advanced.theme,default:defaultColour},
+      faq,
+      logo:simple.logoPath,
+      server:{...advanced.server,name:simple.serverName,ip:simple.serverIp,bedrockPort:simple.bedrockPort},
+      discord:{...advanced.discord,link:simple.discordLink},
+      footer:{
+        ...advanced.footer,
+        links:(advanced.footer.links||[]).map(link=>link.label.toLowerCase()==="discord"
+          ? {...link,url:simple.discordLink}
+          : link)
+      }
     };
-
-    // Backwards-compatible simple keys shown in the user's config.json.
-    if(simple.serverName!==undefined) cfg.server.name=simple.serverName;
-    if(simple.serverIp!==undefined) cfg.server.ip=simple.serverIp;
-    if(simple.bedrockPort!==undefined) cfg.server.bedrockPort=simple.bedrockPort;
-    if(simple.bedrockPlayersCanJoin!==undefined) cfg.server.bedrock=simple.bedrockPlayersCanJoin;
-    if(simple.discordLink!==undefined) cfg.discord.link=simple.discordLink;
-    if(simple.logoPath!==undefined){cfg.logo=simple.logoPath;cfg.favicon=simple.logoPath;}
-    const requestedColour=simple.defaultColour||simple.defaultColor;
-    if(requestedColour && cfg.theme.options?.[requestedColour]) cfg.theme.default=requestedColour;
-
-    // Keep the FAQ answer in sync with the short Bedrock setting unless a
-    // complete FAQ array was explicitly supplied in config.json.
-    if(!Array.isArray(simple.faq)){
-      cfg.faq=(embedded.faq||[]).map(item=>item.q==="Can Bedrock players join?"
-        ? {...item,a:cfg.server.bedrock===true
-          ? `Bedrock players can join at ${cfg.server.ip} using port ${cfg.server.bedrockPort}.`
-          : "This server is for Java Edition players. Bedrock players cannot join."}
-        : item);
-    }
-    if(simple.discordLink && Array.isArray(cfg.footer?.links)){
-      cfg.footer.links=cfg.footer.links.map(link=>link.label?.toLowerCase()==="discord"
-        ? {...link,url:simple.discordLink}:link);
-    }
-    return cfg;
   }catch(e){
-    console.warn("Could not load config.json - using the built-in defaults. Make sure config.json is in the same GitHub/Vercel project folder as index.html and contains valid JSON.",e);
+    console.warn("Could not load config.json or embedded advanced settings - using defaults. Host the folder (or use Live Server) so config.json can load.",e);
     return FALLBACK;
   }
 }
