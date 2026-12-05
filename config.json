@@ -1,10 +1,10 @@
 {
-  "serverName": "Fill server name here",
-  "serverIp": "example.com",
-  "bedrockPort": 19132,
+  "serverName": "BLINDFOLD MC",
+  "serverIp": "play.blindfoldmc.in",
+  "bedrockPort": 19154,
   "bedrockPlayersCanJoin": true, 
-  "discordLink": "https://discord.gg/S763GafZPR",
-  "logoPath": "logo.jpg",
+  "discordLink": "https://discord.gg/fe6avd6R3J",
+  "logoPath": "2026-12-04_13-01-37-Photoroom.png",
   "defaultColour": "red",
   "_defaultColourHelp": "Choose red, blue, yellow, purple, white, pink, or orange."
 }
