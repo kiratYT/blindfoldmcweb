@@ -229,6 +229,22 @@
   "_ranksHelp": "Ranks are text only - no artwork is shown on rank cards or the rank detail page. Copy a rank block { ... } to add another rank and delete a block to remove one. 'colour' can be a name (red, blue, green, teal, gold, ...) or any hex value such as #22c55e. 'price' can be per currency, one plain number in the base currency, or ready-made text like \"$4.99\". 'featured': true makes it the most popular rank. 'orderLink' is optional - leave it empty to use redirect.defaultOrderLink, then your Discord link.",
   "ranks": [
     {
+      "name": "Mace PvP Kit",
+      "price": {
+        "INR": 60,
+        "USD": 0.72
+      },
+      "colour": "#B026FF",
+      "tagline": "Jump straight into Mace PvP action with a dedicated kit.",
+      "perks": [
+        "Mace PvP kit",
+        "Combat essentials",
+        "Instant kit access"
+      ],
+      "featured": false,
+      "badge": ""
+    },
+    {
       "name": "Wizard Rank",
       "price": {
         "INR": 99,
